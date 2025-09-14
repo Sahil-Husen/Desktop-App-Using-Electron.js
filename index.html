@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Advanced Notepad</title>
+    <style>
+      :root {
+        --bg-color: #ffffff;
+        --text-color: #000000;
+        --header-bg: #333333;
+        --header-text: #ffffff;
+      }
+
+      body.dark-mode {
+        --bg-color: #1e1e1e;
+        --text-color: #e0e0e0;
+        --header-bg: #000000;
+        --header-text: #ffffff;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Segoe UI", sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        transition: 0.3s;
+      }
+
+      .header {
+        background-color: var(--header-bg);
+        color: var(--header-text);
+        padding: 12px 20px;
+        text-align: center;
+        font-size: 22px;
+      }
+
+      .toolbar {
+        background-color: #f4f4f4;
+        padding: 10px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      body.dark-mode .toolbar {
+        background-color: #2c2c2c;
+      }
+
+      .toolbar button,
+      select {
+        padding: 8px 12px;
+        font-size: 14px;
+        border: none;
+        cursor: pointer;
+        border-radius: 4px;
+      }
+
+      .toolbar button:hover {
+        background-color: #ddd;
+      }
+
+      body.dark-mode .toolbar button:hover {
+        background-color: #444;
+      }
+
+      #notepad {
+        width: 100%;
+        height: calc(100vh - 160px);
+        border: none;
+        padding: 20px;
+        font-size: 16px;
+        resize: none;
+        box-sizing: border-box;
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        outline: none;
+        transition: 0.3s;
+        white-space: pre-wrap;
+        overflow-y: auto;
+      }
+
+      footer {
+        text-align: center;
+        font-size: 13px;
+        padding: 10px;
+        color: #888;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">📝 My Notepad</div>
+
+    <div class="toolbar">
+      <button onclick="downloadText()">💾 Save</button>
+      <button onclick="makeBold()">🅱️ Bold</button>
+      <button onclick="makeItalic()">𝘐 Italic</button>
+      <button onclick="makeUnderline()">U Underline</button>
+      <input
+        type="color"
+        id="textColorPicker"
+        onchange="changeTextColor(this.value)"
+        title="Text Color"
+      />
+      <input
+        type="color"
+        id="highlightColorPicker"
+        onchange="highlightText(this.value)"
+        title="Highlight Text"
+      />
+      <button onclick="undoAction()">↶ Undo</button>
+      <button onclick="redoAction()">↷ Redo</button>
+      <button onclick="selectAllText()">Select All</button>
+      <button onclick="copyText()">Copy</button>
+      <button onclick="cutText()">Cut</button>
+      <button onclick="pasteText()">Paste</button>
+      <button onclick="insertDateTime()">🕒 Date/Time</button>
+      <span id="wordCount" style="margin-left: 10px">Words: 0</span>
+
+      <button onclick="toggleDarkMode()">🌓 Toggle Mode</button>
+
+      <select id="fontSelect" onchange="changeFont(this.value)">
+        <option value="Segoe UI">Segoe UI</option>
+        <option value="Arial">Arial</option>
+        <option value="Courier New">Courier New</option>
+        <option value="Georgia">Georgia</option>
+        <option value="Monospace">Monospace</option>
+      </select>
+
+      <select id="fontSizeSelect" onchange="changeFontSize(this.value)">
+        <option value="14px">14px</option>
+        <option value="16px" selected>16px</option>
+        <option value="18px">18px</option>
+        <option value="20px">20px</option>
+        <option value="24px">24px</option>
+      </select>
+    </div>
+
+    <div
+      id="notepad"
+      contenteditable="true"
+      placeholder="Start typing..."
+    ></div>
+
+    <footer>Made by Sahil | Local auto-save enabled ✨| Made with Love ❤️</footer>
+
+    <script>
+      const notepad = document.getElementById("notepad");
+
+      // Load from localStorage
+      window.onload = function () {
+        const savedText = localStorage.getItem("notepadContent");
+        if (savedText) {
+          notepad.innerHTML = savedText;
+        }
+
+        // Load theme
+        if (localStorage.getItem("theme") === "dark") {
+          document.body.classList.add("dark-mode");
+        }
+
+        // Load font settings
+        const font = localStorage.getItem("font");
+        const size = localStorage.getItem("fontSize");
+        if (font) notepad.style.fontFamily = font;
+        if (size) notepad.style.fontSize = size;
+      };
+
+      // Auto-save on input
+      notepad.addEventListener("input", () => {
+        localStorage.setItem("notepadContent", notepad.innerHTML);
+      });
+
+      // Download text
+      function downloadText() {
+        const blob = new Blob([notepad.innerText], { type: "text/plain" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "notes.txt";
+        link.click();
+      }
+
+      // Make selected text bold
+      function makeBold() {
+        document.execCommand("bold", false, null);
+      }
+
+      // Clear text
+
+      // Toggle dark/light mode
+      function toggleDarkMode() {
+        document.body.classList.toggle("dark-mode");
+        const theme = document.body.classList.contains("dark-mode")
+          ? "dark"
+          : "light";
+        localStorage.setItem("theme", theme);
+      }
+
+      // Change font
+      function changeFont(font) {
+        notepad.style.fontFamily = font;
+        localStorage.setItem("font", font);
+      }
+
+      // Change font size
+      function changeFontSize(size) {
+        notepad.style.fontSize = size;
+        localStorage.setItem("fontSize", size);
+      }
+
+      // Italic
+      function makeItalic() {
+        document.execCommand("italic", false, null);
+      }
+
+      // Underline
+      function makeUnderline() {
+        document.execCommand("underline", false, null);
+      }
+
+      // Change text color
+      function changeTextColor(color) {
+        document.execCommand("foreColor", false, color);
+      }
+
+      // Highlight text
+      function highlightText(color) {
+        document.execCommand("backColor", false, color);
+      }
+
+      // Undo/Redo
+      function undoAction() {
+        document.execCommand("undo", false, null);
+      }
+      function redoAction() {
+        document.execCommand("redo", false, null);
+      }
+
+      // Select All
+      function selectAllText() {
+        const range = document.createRange();
+        range.selectNodeContents(notepad);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+
+      // Copy/Cut/Paste
+      function copyText() {
+        document.execCommand("copy");
+      }
+      function cutText() {
+        document.execCommand("cut");
+      }
+      function pasteText() {
+        document.execCommand("paste");
+      }
+
+      // Insert Date/Time
+      function insertDateTime() {
+        const now = new Date();
+        document.execCommand("insertText", false, now.toLocaleString());
+         
+      }
+
+      // Word count
+      function updateWordCount() {
+        const text = notepad.innerText.trim();
+        const words = text ? text.split(/\s+/).length : 0;
+        document.getElementById("wordCount").innerText = `Words: ${words}`;
+      }
+
+      // Update word count on input
+      notepad.addEventListener("input", updateWordCount);
+      window.onload = updateWordCount;
+    </script>
+  </body>
+</html>
